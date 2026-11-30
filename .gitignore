@@ -1,0 +1,32 @@
+# Source-only publication: everything is excluded unless explicitly allowed.
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/docker-compose*.yml
+!/Dockerfile.preproc
+!/Dockerfile.skullstrip
+!/run.py
+!/feat_extrct.py
+!/resume/
+/resume/*
+!/resume/pipeline_resume_common.py
+!/resume/prepare_channels.py
+!/resume/skull_strip_resume.py
+!/resume/tumor_seg_resume.py
+
+# Never publish clinical data, model artifacts, archives, logs, or credentials.
+*.nii
+*.nii.gz
+*.dcm
+*.ima
+*.tar
+*.rar
+*.zip
+*.pkl
+*.pth
+*.model
+*.log
+.env*
+__pycache__/
+*.backup*
