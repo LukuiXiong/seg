@@ -1,0 +1,90 @@
+services:
+    preproc:
+        image: peds-brain-tumor-preproc:patched
+        hostname: 'preproc'
+        entrypoint: ["python3", "-u", "/run.py"]
+        volumes:
+            - ./run.py:/run.py:ro
+            - ./input:/input
+            - ./preprocessed:/preprocessed
+
+    prepare-channels:
+        image: peds-brain-auto-skull-strip:gpu
+        entrypoint: ["python3", "-u", "/resume/prepare_channels.py"]
+        volumes:
+            - ./resume:/resume:ro
+            - ./preprocessed:/input
+        depends_on:
+            preproc:
+                condition: service_completed_successfully
+
+    skull-strip:
+        image: peds-brain-auto-skull-strip:gpu
+        entrypoint: ["python3", "-u", "/resume/skull_strip_resume.py"]
+        hostname: 'peds-brain-auto-skull-strip'
+        deploy:
+            resources:
+                reservations:
+                    devices:
+                        - driver: nvidia
+                          count: all
+                          capabilities: [gpu]
+        environment:
+            - NVIDIA_VISIBLE_DEVICES=all
+            - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+        volumes:
+            - ./resume:/resume:ro
+            - ./resume-cache/skull-strip:/nnUNet_trained_models/nnUNet_prediction
+            - ./preprocessed:/input
+            - ./preprocessed:/output
+        depends_on:
+            prepare-channels:
+                condition: service_completed_successfully
+
+    tumor-segmentation:
+        image: afam00/peds-brain-auto-seg:1.2.0
+        entrypoint: ["python3", "-u", "/resume/tumor_seg_resume.py"]
+        hostname: 'peds-brain-auto-seg'
+        deploy:
+            resources:
+                reservations:
+                    devices:
+                        - driver: nvidia
+                          count: all
+                          capabilities: [gpu]
+        environment:
+            - NVIDIA_VISIBLE_DEVICES=all
+            - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+        volumes:
+            - ./resume:/resume:ro
+            - ./preprocessed:/input
+            - ./output:/output
+        depends_on:
+            prepare-channels:
+                condition: service_completed_successfully
+
+    normalization:
+        image: afam00/peds-brain-intensity-normalization:0.0.0
+        hostname: 'peds-brain-intensity-normalization'
+        volumes:
+            - ./preprocessed:/input
+            - ./output:/output
+        depends_on:
+            skull-strip:
+                condition: service_completed_successfully
+
+    feature-extraction:
+        image: afam00/peds-brain-tumor-feat-extract:0.0.0
+        hostname: 'peds-brain-feat-extract'
+        environment:
+            - LANG=C.UTF-8
+            - LC_ALL=C.UTF-8
+            - PYTHONIOENCODING=utf-8
+        volumes:
+            - ./output:/input
+            - ./output:/output
+        depends_on:
+            normalization:
+                condition: service_completed_successfully
+            tumor-segmentation:
+                condition: service_completed_successfully

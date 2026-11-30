@@ -1,0 +1,3 @@
+FROM afam00/peds-brain-tumor-preproc:1.0.0
+
+COPY run.py /run.py
