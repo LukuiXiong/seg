@@ -23,20 +23,20 @@ Missing or duplicate sequence files for a new subject cause preprocessing to fai
 
 ## 2. Run the pipeline
 
-1. [Install Docker](https://docs.docker.com/engine/install/)
+1. [Install Docker](https://docs.docker.com/engine/install/).
 
-From the repository root, build the two local images before the first run:
+2. Build the two images from the repository root before the first run:
 
-```bash
-docker build -f Dockerfile.preproc -t peds-brain-tumor-preproc:patched .
-docker build -f Dockerfile.skullstrip -t peds-brain-auto-skull-strip:gpu .
-```
+   ```bash
+   docker build -f Dockerfile.preproc -t peds-brain-tumor-preproc:patched .
+   docker build -f Dockerfile.skullstrip -t peds-brain-auto-skull-strip:gpu .
+   ```
 
-Then start the pipeline:
+3. Start the pipeline:
 
-```bash
-docker compose up
-```
+   ```bash
+   docker compose up
+   ```
 
 ## 3. Outputs and resuming
 
