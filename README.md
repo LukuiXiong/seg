@@ -1,6 +1,6 @@
 # Pediatric Brain Tumor Processing Pipeline
 
-本仓库基于 [D3b 项目](https://github.com/d3b-center/peds-brain-seg-pipeline-public) 修改，用于个人科研。
+This repository is adapted from the [D3b project](https://github.com/d3b-center/peds-brain-seg-pipeline-public) for personal research use.
 
 This pipeline can be used to generate AI-predicted brain tumor segmentations for pediatric patients with multi-parametric MRIs. It was trained using the nnU-Net framework on a multi-institutional, heterogeneous dataset (see reference).
 
