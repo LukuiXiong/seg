@@ -23,6 +23,8 @@ Missing or duplicate sequence files for a new subject cause preprocessing to fai
 
 ## 2. Run the pipeline
 
+1. [Install Docker](https://docs.docker.com/engine/install/)
+
 From the repository root, build the two local images before the first run:
 
 ```bash
