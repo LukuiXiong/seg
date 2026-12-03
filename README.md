@@ -36,8 +36,30 @@ Then start the pipeline:
 docker compose up
 ```
 
-## 3. Find the output or resume a run
+## 3. Outputs and resuming
 
 - Tumor masks: `output/<subject_id>_pred_brainTumorSeg.nii.gz`.
 - Preprocessed images: `preprocessed/`.
-- To resume after an interruption, keep `preprocessed/`, `output/`, and `resume-cache/`, then run `docker compose up` again.
+
+If a run is interrupted, do not delete `preprocessed/`, `output/`, or `resume-cache/`. From the same repository directory, restart the pipeline:
+
+```bash
+docker compose up
+```
+
+## 4. Run one stage at a time
+
+Run these commands from the repository root after building the images in Step 2. Each command uses the main `docker-compose.yml` and runs only the named service. The `--no-deps` flag skips automatic startup of prerequisite services, so make sure the required files already exist.
+
+| Stage | Required input | Command |
+| --- | --- | --- |
+| Preprocess | Four raw scans per subject in `input/` | `docker compose run --rm --no-deps preproc` |
+| Prepare nnU-Net channels | Four registered scans per subject in `preprocessed/` | `docker compose run --rm --no-deps prepare-channels` |
+| Skull stripping | Numbered nnU-Net channels (`0000`–`0003`) in `preprocessed/` | `docker compose run --rm --no-deps skull-strip` |
+| Tumor segmentation | Numbered nnU-Net channels (`0000`–`0003`) in `preprocessed/` | `docker compose run --rm --no-deps tumor-segmentation` |
+| Intensity normalization | Skull-stripped images in `preprocessed/` | `docker compose run --rm --no-deps normalization` |
+| Radiomic feature extraction | Normalized images and tumor masks in `output/` | `docker compose run --rm --no-deps feature-extraction` |
+
+After channel preparation, skull stripping and tumor segmentation can run independently. Normalization follows skull stripping. Feature extraction requires both normalization and tumor segmentation to finish.
+
+The separate `docker-compose-*.yml` files use the upstream images and may use different input paths. Use the commands above to keep the same paths and resume scripts as the full pipeline. See [Docker Compose run](https://docs.docker.com/reference/cli/docker/compose/run/) for command options.
