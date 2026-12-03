@@ -2,10 +2,11 @@
 
 This repository is adapted from the [D3b project](https://github.com/d3b-center/peds-brain-seg-pipeline-public) for personal research use. See [LICENSE](LICENSE) for the original terms and the upstream project for citations.
 
-## Requirements
+## Changes from upstream
 
-- Docker with the Compose plugin
-- An NVIDIA GPU accessible to Docker
+- Added per-subject resume support for preprocessing, skull stripping, and tumor segmentation, so completed cases can be skipped on reruns.
+- Added a separate step to validate and rename the four registered MRI sequences to nnU-Net channel names before inference.
+- Updated the Docker setup to use the resume scripts and a CUDA 12.1 PyTorch build for GPU skull stripping.
 
 ## 1. Prepare the input
 
