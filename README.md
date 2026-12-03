@@ -41,11 +41,13 @@ docker compose up
 - Tumor masks: `output/<subject_id>_pred_brainTumorSeg.nii.gz`.
 - Preprocessed images: `preprocessed/`.
 
-If a run is interrupted, do not delete `preprocessed/`, `output/`, or `resume-cache/`. From the same repository directory, restart the pipeline:
+To resume after an interruption, run the same command from the folder that contains `docker-compose.yml`:
 
 ```bash
 docker compose up
 ```
+
+No extra command is needed. Leave the existing `preprocessed/`, `output/`, and `resume-cache/` folders in place so the pipeline can reuse saved work.
 
 ## 4. Run one stage at a time
 
