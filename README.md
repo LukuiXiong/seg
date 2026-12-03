@@ -9,7 +9,7 @@ The overall pipeline includes:
 4. image intensity normalization (on skull stripped images)
 5. radiomic feature extraction
 
-Images are pre-processed (using [CaPTk BraTS pipeline](https://cbica.github.io/CaPTk/preprocessing_brats.html)) and then input into trained deep learning models for skull-stripping (brain mask segmentation) and tumor segmentation. The models were trained with 4 input image sequences per patient; if one or more sequences are missing, the pipeline now fills missing model channels with a copied placeholder from an available sequence so processing can continue. The model will output a single prediction file with up to 4 tumor subregions:
+Images are pre-processed (using [CaPTk BraTS pipeline](https://cbica.github.io/CaPTk/preprocessing_brats.html)) and then input into trained deep learning models for skull-stripping (brain mask segmentation) and tumor segmentation. The models were trained with four input MRI sequences per subject. The tumor segmentation model outputs one prediction file with up to four tumor subregions:
 1. Enhancing tumor (ET; label = 1)
 2. Non-enhancing tumor (NET, label = 2)
 3. Cyst (CC, label = 3)
@@ -25,11 +25,11 @@ Ariana Familiar, PhD, Center for Data-Driven Discovery in Biomedicine (D3b), Chi
 
 ## STEP 1: Prepare the input files
 
-The pipeline accepts any available subset of the 4 supported images per subject (T2w-FLAIR, T1w, T1w post-contrast, T2w). At least one supported image is required. Missing model channels are filled automatically with a placeholder copied from an available sequence for that subject; predictions from incomplete modality sets should be interpreted cautiously.
+For each new subject, the full pipeline requires exactly one 3D NIfTI file for each of the four sequences: T2w-FLAIR (`FL`), T1w (`T1`), post-contrast T1w (`T1CE`), and T2w (`T2`). The pipeline does not fill missing sequences automatically. If any subject has missing or duplicate sequence files, preprocessing exits with an error and downstream segmentation does not start for that batch.
 
 ### Organization
 
-Input files (raw data) must be located in an `input/` directory folder (called "input") and named with the following format: `[subID]_[imageID]...[.nii/.nii.gz]` where the imageID for each image type is:
+Place the raw scans in `input/` at the repository root. Name each file `<subject_id>_<image_id>.nii` or `<subject_id>_<image_id>.nii.gz`, using the uppercase image IDs below:
 
 | Image type      | imageID | nnUNet naming |
 | ----------- | ----------- | ----------- |
@@ -38,8 +38,6 @@ Input files (raw data) must be located in an `input/` directory folder (called "
 | T1w post-contrast   | T1CE        | 0002        |
 | T2w   | T2        | 0003        |
 
-NOTE: the exact file format is required with an underscore: [subID]_[imageID]
-
 For example:
 ```
 input/
@@ -47,23 +45,24 @@ input/
     sub001_T1.nii.gz
     sub001_T1CE.nii.gz
     sub001_T2.nii.gz
-    sub002_FL.nii.gz
-    ...
 ```
-
-
 
 ## STEP 2: Usage
 
-1. [Install Docker](https://docs.docker.com/engine/install/)
-2. Copy all files into a single directory and run: `docker compose up` from within that directory
-    ```
-    docker-compose.yml
-    input/
-        sub001_FL.nii.gz
-        sub001_T1.nii.gz
-        ...
-    ```
+Install [Docker](https://docs.docker.com/engine/install/) with Compose. The full pipeline also requires an NVIDIA GPU available to Docker.
+
+On a fresh checkout, run these commands from the repository root (the directory containing `docker-compose.yml`) to build the two local images used by Compose:
+
+```bash
+docker build -f Dockerfile.preproc -t peds-brain-tumor-preproc:patched .
+docker build -f Dockerfile.skullstrip -t peds-brain-auto-skull-strip:gpu .
+```
+
+After both builds succeed, start the full pipeline from the same directory:
+
+```bash
+docker compose up
+```
 
 It takes about an hour to fully process a single subject's data (depending on your machine specs). Model predictions will be stored in an `output/` folder with files named `[subID]_pred_brainTumorSeg.nii.gz` .
 
@@ -85,7 +84,7 @@ preprocessed/
     ...
 ```
 
-To only run a single step (e.g., pre-processing), use the corresponding docker compose file:
+To run only preprocessing with the upstream image, use the separate Compose file below. It does not use the patched patient-level resume script:
 
 ```
 docker compose -f docker-compose-preproc.yml up
