@@ -47,7 +47,7 @@ To resume after an interruption, run the same command from the folder that conta
 docker compose up
 ```
 
-No extra command is needed. Leave the existing `preprocessed/`, `output/`, and `resume-cache/` folders in place so the pipeline can reuse saved work.
+If you want to resume from where you left off, do not delete `preprocessed/`, `output/`, or `resume-cache/`.
 
 ## 4. Run one stage at a time
 
