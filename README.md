@@ -6,7 +6,6 @@ This repository is adapted from the [D3b project](https://github.com/d3b-center/
 
 - Docker with the Compose plugin
 - An NVIDIA GPU accessible to Docker
-- Internet access for the initial image builds and downloads
 
 ## 1. Prepare the input
 
