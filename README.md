@@ -41,8 +41,6 @@ docker compose up
 - Tumor masks: `output/<subject_id>_pred_brainTumorSeg.nii.gz`.
 - Preprocessed images: `preprocessed/`.
 
-To resume after an interruption, run the same command from the folder that contains `docker-compose.yml`:
-
 ```bash
 docker compose up
 ```
