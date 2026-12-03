@@ -2,6 +2,25 @@
 
 This repository is adapted from the [D3b project](https://github.com/d3b-center/peds-brain-seg-pipeline-public) for personal research use. See [LICENSE](LICENSE) for the original terms and the upstream project for citations.
 
+## Pipeline overview
+
+This pipeline uses four MRI sequences per patient to segment pediatric brain tumors. The upstream segmentation model was trained with nnU-Net on data from multiple institutions.
+
+1. Preprocess the MRI scans with the [CaPTk BraTS pipeline](https://cbica.github.io/CaPTk/preprocessing_brats.html).
+2. Generate a brain mask for skull stripping.
+3. Generate a tumor segmentation from the preprocessed MRI scans.
+4. Normalize the intensities of the skull-stripped images.
+5. Extract radiomic features.
+
+One label map is saved per patient. It may contain up to four tumor subregions:
+
+| Label | Tumor subregion |
+| --- | --- |
+| 1 | Enhancing tumor (ET) |
+| 2 | Non-enhancing tumor (NET) |
+| 3 | Cyst (CC) |
+| 4 | Edema (ED) |
+
 ## Changes from upstream
 
 - Added per-subject resume support for preprocessing, skull stripping, and tumor segmentation, so completed cases can be skipped on reruns.
